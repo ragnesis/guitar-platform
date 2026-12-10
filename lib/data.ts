@@ -113,3 +113,42 @@ export const courses: Course[] = [
 export function getCourse(slug: string) {
   return courses.find((c) => c.slug === slug);
 }
+
+export type Notice = {
+  id: string;
+  type: "announcement" | "sale" | "notice";
+  title: string;
+  body: string;
+  date: string;
+};
+
+export const notices: Notice[] = [
+  {
+    id: "n1",
+    type: "sale",
+    title: "Winter sale: 30% off Guitar Basics",
+    body: "Use code WINTER30 at checkout until the end of the month.",
+    date: "10 Dec 2026",
+  },
+  {
+    id: "n2",
+    type: "announcement",
+    title: "New lesson added to Chords and Rhythm",
+    body: "Lesson 8 on fingerpicking patterns is now live.",
+    date: "5 Dec 2026",
+  },
+  {
+    id: "n3",
+    type: "notice",
+    title: "Live Q&A this Sunday",
+    body: "Bring your questions. Details will be posted here.",
+    date: "1 Dec 2026",
+  },
+];
+
+export type Enrollment = { courseSlug: string; completedLessons: number };
+
+// pretend the logged-in learner owns these
+export const enrollments: Enrollment[] = [
+  { courseSlug: "guitar-basics", completedLessons: 1 },
+];
