@@ -43,21 +43,23 @@ export default async function CoursePage({
         <h2 className="mt-12 text-xl font-semibold">Lessons</h2>
         <ul className="mt-4 divide-y divide-neutral-800 rounded-2xl border border-neutral-800">
           {course.lessons.map((lesson, i) => (
-            <li
-              key={lesson.id}
-              className="flex items-center justify-between px-5 py-4">
-              <span>
-                <span className="mr-3 text-neutral-500">{i + 1}</span>
-                {lesson.title}
-              </span>
-              <span className="flex items-center gap-3 text-sm text-neutral-400">
-                {lesson.isFreePreview && (
-                  <span className="rounded-full bg-amber-400/10 px-2 py-1 text-xs text-amber-400">
-                    Free preview
-                  </span>
-                )}
-                {lesson.duration}
-              </span>
+            <li key={lesson.id}>
+              <Link
+                href={`/watch/${course.slug}/${lesson.id}`}
+                className="flex items-center justify-between px-5 py-4 hover:bg-neutral-900">
+                <span>
+                  <span className="mr-3 text-neutral-500">{i + 1}</span>
+                  {lesson.title}
+                </span>
+                <span className="flex items-center gap-3 text-sm text-neutral-400">
+                  {lesson.isFreePreview && (
+                    <span className="rounded-full bg-amber-400/10 px-2 py-1 text-xs text-amber-400">
+                      Free preview
+                    </span>
+                  )}
+                  {lesson.duration}
+                </span>
+              </Link>
             </li>
           ))}
         </ul>
