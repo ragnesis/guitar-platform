@@ -1,5 +1,6 @@
 import SiteHeader from "@/components/SiteHeader";
 import AuthForm from "@/components/AuthForm";
+import { logout } from "@/app/auth/actions";
 
 export default function SignupPage() {
   return (

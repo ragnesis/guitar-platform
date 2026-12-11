@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
+import { logout } from "@/app/auth/actions";
 import { enrollments, getCourse, notices } from "@/lib/data";
 
 const badge = {
@@ -13,7 +14,14 @@ export default function DashboardPage() {
     <main className="min-h-screen bg-neutral-950 text-neutral-100">
       <SiteHeader />
       <section className="mx-auto max-w-5xl px-6 py-12">
-        <h1 className="text-3xl font-bold">My dashboard</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold">My dashboard</h1>
+          <form action={logout}>
+            <button className="rounded-full border border-neutral-700 px-4 py-2 text-sm hover:border-amber-400">
+              Log out
+            </button>
+          </form>
+        </div>
 
         <h2 className="mt-10 text-xl font-semibold">My courses</h2>
         <div className="mt-4 grid gap-6 sm:grid-cols-2">
