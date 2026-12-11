@@ -1,4 +1,4 @@
-# StrumHub: a protected video-course platform for a guitar tutor
+# Strumly: a protected video-course platform for a guitar tutor
 
 > "StrumHub" is a placeholder brand name until the tutor chooses a final one.
 
