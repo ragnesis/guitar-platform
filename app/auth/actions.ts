@@ -1,7 +1,9 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { revalidatePath } from "next/cache";
 
 export type AuthState = { error?: string; message?: string } | undefined;
 
@@ -42,11 +44,15 @@ export async function signup(
   if (password.length < 8)
     return { error: "Password must be at least 8 characters." };
 
+  const origin = (await headers()).get("origin");
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: name } },
+    options: {
+      data: { full_name: name },
+      emailRedirectTo: origin ? `${origin}/auth/callback` : undefined,
+    },
   });
   if (error) return { error: error.message };
 
@@ -62,4 +68,72 @@ export async function logout() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/");
+}
+
+export async function changePassword(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const current = String(formData.get("current") ?? "");
+  const next = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+
+  if (!current) return { error: "Enter your current password." };
+  if (next.length < 8)
+    return { error: "New password must be at least 8 characters." };
+  if (next !== confirm) return { error: "The new passwords do not match." };
+  if (next === current)
+    return { error: "Choose a password different from your current one." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user?.email) redirect("/login");
+
+  // prove the person at the keyboard knows the current password before changing it
+  const { error: verifyError } = await supabase.auth.signInWithPassword({
+    email: user.email,
+    password: current,
+  });
+  if (verifyError) return { error: "Your current password is incorrect." };
+
+  const { error } = await supabase.auth.updateUser({ password: next });
+  if (error) return { error: error.message };
+
+  return { message: "Password updated." };
+}
+
+export async function updateName(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return { error: "Enter your name." };
+  if (name.length > 80) return { error: "Keep your name under 80 characters." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ full_name: name })
+    .eq("id", user.id)
+    .select("id");
+
+  if (error) return { error: "Could not save your name. Try again." };
+  if (!data?.length)
+    return { error: "Your profile record is missing. Please contact support." };
+
+  revalidatePath("/", "layout"); // refresh the name shown in the header
+  return { message: "Name saved." };
+}
+
+export async function logoutEverywhere() {
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "global" });
+  redirect("/login");
 }

@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const PROTECTED = ["/dashboard", "/admin", "/profile"];
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
@@ -27,11 +29,10 @@ export async function updateSession(request: NextRequest) {
 
   // verifies the token; never trust a raw session cookie on the server
   const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
+  const claims = data?.claims;
 
   const path = request.nextUrl.pathname;
-  const isProtected =
-    path.startsWith("/dashboard") || path.startsWith("/admin");
+  const isProtected = PROTECTED.some((p) => path.startsWith(p));
   const isAuthPage = path === "/login" || path === "/signup";
 
   function redirectTo(pathname: string, next?: string) {
@@ -44,8 +45,18 @@ export async function updateSession(request: NextRequest) {
     return response;
   }
 
-  if (!user && isProtected) return redirectTo("/login", path);
-  if (user && isAuthPage) return redirectTo("/dashboard");
+  if (!claims && isProtected) return redirectTo("/login", path);
+  if (claims && isAuthPage) return redirectTo("/dashboard");
+
+  // Tutor-only area: the role is read from the database, never from anything the browser sends.
+  if (claims && path.startsWith("/admin")) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", claims.sub)
+      .single();
+    if (profile?.role !== "admin") return redirectTo("/dashboard");
+  }
 
   return supabaseResponse;
 }
