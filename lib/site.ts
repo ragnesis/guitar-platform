@@ -1,5 +1,7 @@
 export const site = {
-  name: "Strumly ", // placeholder, change once your brother decides
-  tagline: "Learn guitar at your own pace, from a teacher who cares.",
-  description: "Video guitar lessons, notes and tabs, all in one place.",
+  name: "Strumly",
+  tagline: "Learn guitar properly, one lesson at a time.",
+  description: "Video lessons with chord charts, tabs and practice notes.",
+  // placeholder until the tutor shares his name
+  instructor: { name: "Saurabh Joshi" },
 };

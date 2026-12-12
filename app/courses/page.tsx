@@ -1,33 +1,22 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import SiteHeader from "@/components/SiteHeader";
+import CourseCard from "@/components/CourseCard";
 import { courses } from "@/lib/data";
+
+export const metadata: Metadata = { title: "Courses" };
 
 export default function CoursesPage() {
   return (
-    <main className="min-h-screen bg-neutral-950 text-neutral-100">
+    <main className="min-h-screen">
       <SiteHeader />
-      <section className="mx-auto max-w-5xl px-6 py-12">
-        <h1 className="text-3xl font-bold">All courses</h1>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((course) => (
-            <Link
-              key={course.id}
-              href={`/courses/${course.slug}`}
-              className="rounded-2xl border border-neutral-800 p-6 transition hover:border-amber-400">
-              <span className="text-xs uppercase tracking-wide text-amber-400">
-                {course.level}
-              </span>
-              <h2 className="mt-2 text-xl font-semibold">{course.title}</h2>
-              <p className="mt-2 text-sm text-neutral-400">
-                {course.description}
-              </p>
-              <div className="mt-6 flex items-center justify-between text-sm">
-                <span>{course.lessons.length} lessons</span>
-                <span className="font-semibold">
-                  ₹{course.price.toLocaleString("en-IN")}
-                </span>
-              </div>
-            </Link>
+      <section className="mx-auto max-w-4xl px-6 py-16">
+        <h1 className="font-display text-4xl sm:text-5xl">Courses</h1>
+        <p className="mt-4 max-w-md text-lg text-ink-soft">
+          Pick the level that fits where you are now. Every course starts with a free preview lesson.
+        </p>
+        <div className="mt-10 divide-y divide-ink/15 border-y border-ink/15">
+          {courses.map((c) => (
+            <CourseCard key={c.id} course={c} />
           ))}
         </div>
       </section>

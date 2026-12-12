@@ -1,6 +1,6 @@
 # Strumly: a protected video-course platform for a guitar tutor
 
-> "StrumHub" is a placeholder brand name until the tutor chooses a final one.
+> "Strumly" is a placeholder brand name until the tutor chooses a final one.
 
 A full-stack web app where a guitar tutor sells video courses and learners buy and watch them. It has a learner side (browse, buy, watch) and a tutor-only admin side (courses, lessons, notices, pricing). Built as a real-world project for a real tutor, in small phases, on a zero-fee stack.
 
