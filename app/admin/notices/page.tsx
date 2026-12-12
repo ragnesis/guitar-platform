@@ -3,8 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { notices as initialNotices, type Notice } from "@/lib/data";
 
+const field = "mt-1 w-full rounded-sm border border-ink/30 bg-paper px-4 py-3 outline-none focus:border-ink";
+
 export default function AdminNotices() {
   const [items, setItems] = useState<Notice[]>(initialNotices);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -14,69 +17,79 @@ export default function AdminNotices() {
     const type = String(data.get("type")) as Notice["type"];
     if (!title) return;
 
-    const newNotice: Notice = {
+    const notice: Notice = {
       id: `n${Date.now()}`,
       type,
       title,
       body,
-      date: new Date().toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }),
+      date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
     };
-    setItems([newNotice, ...items]);
+    setItems([notice, ...items]);
     e.currentTarget.reset();
   }
 
   function remove(id: string) {
     setItems(items.filter((n) => n.id !== id));
+    setConfirmId(null);
   }
-
-  const input =
-    "w-full rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-3 outline-none focus:border-amber-400";
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-3xl font-bold">Notices</h1>
+      <h1 className="font-display text-4xl">Notices</h1>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-        <select name="type" className={input} defaultValue="announcement">
-          <option value="announcement">Announcement</option>
-          <option value="sale">Sale</option>
-          <option value="notice">Notice</option>
-        </select>
-        <input name="title" placeholder="Title" required className={input} />
-        <textarea
-          name="body"
-          rows={3}
-          placeholder="Message"
-          className={input}
-        />
-        <button className="rounded-full bg-amber-400 px-6 py-3 font-semibold text-black hover:bg-amber-300">
-          Post notice
-        </button>
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <div>
+          <label htmlFor="type" className="text-sm font-medium">Kind of notice</label>
+          <select id="type" name="type" defaultValue="announcement" className={field}>
+            <option value="announcement">Announcement</option>
+            <option value="sale">Sale</option>
+            <option value="notice">Notice</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="title" className="text-sm font-medium">Title</label>
+          <input id="title" name="title" required className={field} />
+        </div>
+        <div>
+          <label htmlFor="body" className="text-sm font-medium">Message</label>
+          <textarea id="body" name="body" rows={3} className={field} />
+        </div>
+        <button className="rounded-full bg-ink px-6 py-3 font-medium text-paper hover:bg-wood">Post notice</button>
       </form>
 
-      <ul className="mt-10 space-y-4">
-        {items.map((n) => (
-          <li key={n.id} className="rounded-2xl border border-neutral-800 p-5">
-            <div className="flex items-center justify-between text-xs text-neutral-500">
-              <span className="uppercase tracking-wide text-amber-400">
-                {n.type}
-              </span>
-              <span>{n.date}</span>
-            </div>
-            <h3 className="mt-2 font-semibold">{n.title}</h3>
-            <p className="mt-1 text-sm text-neutral-400">{n.body}</p>
-            <button
-              onClick={() => remove(n.id)}
-              className="mt-3 text-sm text-red-400 hover:underline">
-              Delete
-            </button>
-          </li>
-        ))}
-      </ul>
+      <h2 className="mt-14 font-display text-2xl">Posted notices</h2>
+      {items.length === 0 ? (
+        <p className="mt-4 text-ink-soft">No notices yet. Post your first one above.</p>
+      ) : (
+        <ul className="mt-4 divide-y divide-ink/15 border-y border-ink/15">
+          {items.map((n) => (
+            <li key={n.id} className="py-5">
+              <div className="flex items-center justify-between gap-3 text-sm text-ink-soft">
+                <span className="capitalize">{n.type}</span>
+                <span>{n.date}</span>
+              </div>
+              <h3 className="mt-2 font-display text-xl">{n.title}</h3>
+              <p className="mt-1 text-ink-soft">{n.body}</p>
+              {confirmId === n.id ? (
+                <p className="mt-3 flex items-center gap-4 text-sm">
+                  Delete this notice?
+                  <button onClick={() => remove(n.id)} className="font-medium text-red-800 underline underline-offset-4">
+                    Yes, delete
+                  </button>
+                  <button onClick={() => setConfirmId(null)} className="underline underline-offset-4">Cancel</button>
+                </p>
+              ) : (
+                <button
+                  onClick={() => setConfirmId(n.id)}
+                  className="mt-3 text-sm text-red-800 underline underline-offset-4"
+                >
+                  Delete
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Courses" };
 
 export default function CoursesPage() {
   return (
-    <main className="min-h-screen">
+    <main id="main" className="min-h-screen">
       <SiteHeader />
       <section className="mx-auto max-w-4xl px-6 py-16">
         <h1 className="font-display text-4xl sm:text-5xl">Courses</h1>

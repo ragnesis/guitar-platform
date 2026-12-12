@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 
-// No background of its own: it inherits the colours of the page it sits on,
-// so it works on both the new light pages and the old dark ones until they are restyled.
+// No background of its own: it inherits the colours of the page it sits on.
 export default function SiteHeader() {
   return (
-    <header className="border-b border-current/15">
+    <header className="relative border-b border-current/15">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+      >
+        Skip to content
+      </a>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="font-display text-2xl">{site.name}</Link>
         <nav aria-label="Main" className="flex items-center gap-5 text-sm sm:gap-6">

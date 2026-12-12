@@ -24,7 +24,7 @@ export default function Home() {
   const done = 2;
 
   return (
-    <main className="min-h-screen">
+    <main id="main" className="min-h-screen">
       <SiteHeader />
 
       <section className="mx-auto grid max-w-6xl gap-12 px-6 pb-20 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pt-20">

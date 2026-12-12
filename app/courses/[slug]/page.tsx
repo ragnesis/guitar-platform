@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import { courses, getCourse } from "@/lib/data";
+import { totalMinutes } from "@/lib/format";
+import { site } from "@/lib/site";
 
 type Params = Promise<{ slug: string }>;
 
@@ -12,12 +14,9 @@ export function generateStaticParams() {
 
 export default function CoursePage({ params }: { params: Params }) {
   return (
-    <main className="min-h-screen bg-neutral-950 text-neutral-100">
+    <main id="main" className="min-h-screen">
       <SiteHeader />
-      <Suspense
-        fallback={
-          <p className="px-6 py-12 text-neutral-500">Loading course…</p>
-        }>
+      <Suspense fallback={<p className="px-6 py-14 text-ink-soft">Loading course…</p>}>
         <CourseContent params={params} />
       </Suspense>
     </main>
@@ -30,46 +29,41 @@ async function CourseContent({ params }: { params: Params }) {
   if (!course) notFound();
 
   return (
-    <section className="mx-auto max-w-3xl px-6 py-12">
-      <Link
-        href="/courses"
-        className="text-sm text-neutral-400 hover:text-amber-400">
-        ← All courses
+    <section className="mx-auto max-w-3xl px-6 py-14">
+      <Link href="/courses" className="text-sm text-ink-soft underline-offset-4 hover:underline">
+        All courses
       </Link>
-      <span className="mt-6 block text-xs uppercase tracking-wide text-amber-400">
-        {course.level}
-      </span>
-      <h1 className="mt-2 text-4xl font-bold">{course.title}</h1>
-      <p className="mt-4 text-neutral-400">{course.description}</p>
+      <p className="mt-8">
+        <span className="rounded-full border border-wood/40 px-3 py-1 text-sm text-wood">{course.level}</span>
+      </p>
+      <h1 className="mt-4 font-display text-4xl sm:text-5xl">{course.title}</h1>
+      <p className="mt-4 max-w-xl text-lg text-ink-soft">{course.description}</p>
+      <p className="mt-3 text-sm text-ink-soft">
+        With {site.instructor.name}. {course.lessons.length} lessons, {totalMinutes(course)} min.
+      </p>
 
-      <div className="mt-8 flex items-center gap-6">
-        <span className="text-2xl font-semibold">
-          ₹{course.price.toLocaleString("en-IN")}
-        </span>
-        <button className="rounded-full bg-amber-400 px-6 py-3 font-semibold text-black hover:bg-amber-300">
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <p className="font-display text-3xl">₹{course.price.toLocaleString("en-IN")}</p>
+        <button type="button" className="rounded-full bg-ink px-6 py-3 font-medium text-paper hover:bg-wood">
           Buy course
         </button>
+        <p className="text-sm text-ink-soft">Payments are not live yet.</p>
       </div>
 
-      <h2 className="mt-12 text-xl font-semibold">Lessons</h2>
-      <ul className="mt-4 divide-y divide-neutral-800 rounded-2xl border border-neutral-800">
+      <h2 className="mt-14 font-display text-2xl">Lessons</h2>
+      <ul className="mt-4 divide-y divide-ink/15 border-y border-ink/15">
         {course.lessons.map((lesson, i) => (
           <li key={lesson.id}>
             <Link
               href={`/watch/${course.slug}/${lesson.id}`}
-              className="flex items-center justify-between px-5 py-4 hover:bg-neutral-900">
-              <span>
-                <span className="mr-3 text-neutral-500">{i + 1}</span>
-                {lesson.title}
-              </span>
-              <span className="flex items-center gap-3 text-sm text-neutral-400">
-                {lesson.isFreePreview && (
-                  <span className="rounded-full bg-amber-400/10 px-2 py-1 text-xs text-amber-400">
-                    Free preview
-                  </span>
-                )}
-                {lesson.duration}
-              </span>
+              className="flex items-center gap-4 py-4 hover:bg-paper-deep"
+            >
+              <span className="w-6 text-center font-display text-ink-soft">{i + 1}</span>
+              <span className="flex-1">{lesson.title}</span>
+              {lesson.isFreePreview && (
+                <span className="rounded-full bg-honey/25 px-2 py-0.5 text-xs text-honey-ink">Free preview</span>
+              )}
+              <span className="text-sm text-ink-soft">{lesson.duration}</span>
             </Link>
           </li>
         ))}

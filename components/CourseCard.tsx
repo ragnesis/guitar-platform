@@ -1,14 +1,7 @@
 import Link from "next/link";
 import type { Course } from "@/lib/data";
 import { site } from "@/lib/site";
-
-function totalMinutes(course: Course) {
-  const seconds = course.lessons.reduce((sum, lesson) => {
-    const [m, s] = lesson.duration.split(":").map(Number);
-    return sum + m * 60 + s;
-  }, 0);
-  return Math.round(seconds / 60);
-}
+import { totalMinutes } from "@/lib/format";
 
 export default function CourseCard({ course }: { course: Course }) {
   return (

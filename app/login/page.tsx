@@ -2,13 +2,11 @@ import { Suspense } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import AuthForm from "@/components/AuthForm";
 
-export default function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ next?: string }>;
-}) {
+type SearchParams = Promise<{ next?: string }>;
+
+export default function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="min-h-screen bg-neutral-950 text-neutral-100">
+    <main id="main" className="min-h-screen">
       <SiteHeader />
       <Suspense>
         <LoginForm searchParams={searchParams} />
@@ -17,11 +15,7 @@ export default function LoginPage({
   );
 }
 
-async function LoginForm({
-  searchParams,
-}: {
-  searchParams: Promise<{ next?: string }>;
-}) {
+async function LoginForm({ searchParams }: { searchParams: SearchParams }) {
   const { next } = await searchParams;
   return <AuthForm mode="login" next={next} />;
 }
