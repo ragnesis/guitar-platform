@@ -124,7 +124,7 @@ export async function updateName(
     .eq("id", user.id)
     .select("id");
 
-  if (error) return { error: "Could not save your name. Try again." };
+  if (error) return { error: `Could not save: ${error.message}` };
   if (!data?.length)
     return { error: "Your profile record is missing. Please contact support." };
 
@@ -136,4 +136,52 @@ export async function logoutEverywhere() {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "global" });
   redirect("/login");
+}
+
+export async function requestPasswordReset(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email.includes("@")) return { error: "Enter a valid email." };
+
+  const origin = (await headers()).get("origin");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: origin
+      ? `${origin}/auth/callback?next=/reset-password`
+      : undefined,
+  });
+  if (error?.status === 429) {
+    return { error: "Too many attempts. Please wait a while and try again." };
+  }
+
+  // same answer whether or not the email has an account
+  return {
+    message:
+      "If that email has an account, a reset link is on its way. Check your inbox and spam folder.",
+  };
+}
+
+export async function setNewPassword(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+
+  if (password.length < 8)
+    return { error: "Password must be at least 8 characters." };
+  if (password !== confirm) return { error: "The passwords do not match." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: error.message };
+
+  redirect("/dashboard");
 }
