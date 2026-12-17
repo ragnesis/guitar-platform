@@ -18,7 +18,7 @@ export default async function HeaderAuth() {
         </Link>
         <Link
           href="/signup"
-          className="rounded-full bg-honey px-4 py-2 font-medium text-ink hover:brightness-95">
+          className="rounded-full bg-honey px-4 py-2 font-medium text-paper hover:brightness-95">
           Sign up
         </Link>
       </>

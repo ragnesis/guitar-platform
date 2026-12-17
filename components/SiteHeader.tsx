@@ -12,8 +12,11 @@ export default function SiteHeader() {
         Skip to content
       </a>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/" className="font-display text-2xl">
+        <Link
+          href="/"
+          className="font-display text-3xl font-black uppercase tracking-wide">
           {site.name}
+          <span className="text-honey">.</span>
         </Link>
         <nav
           aria-label="Main"

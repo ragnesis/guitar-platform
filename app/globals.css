@@ -1,18 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #F5EEDF;
-  --color-paper-deep: #E8DDC8;
-  --color-ink: #2B1E16;
-  --color-ink-soft: #5A4637;
-  --color-wood: #8A5A33;
-  --color-honey: #D99A2B;
-  --color-honey-ink: #8A5508;
+  /* dark stage palette. Names kept so every existing page changes at once:
+     paper = page background, ink = main text */
+  --color-paper: #130f0b;
+  --color-paper-deep: #1e1812;
+  --color-ink: #f3e9d6;
+  --color-ink-soft: #b9ab93;
+  --color-wood: #e0963a;
+  --color-honey: #ffb547;
+  --color-honey-ink: #f2b35e;
+
+  /* error and success text, lightened for dark backgrounds (existing pages use these names) */
+  --color-red-800: #ff8f80;
+  --color-green-900: #8fdca8;
 }
 
 @theme inline {
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-bigshoulders), "Arial Narrow", sans-serif;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
+  }
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
@@ -21,13 +40,92 @@ body {
   font-family: var(--font-sans);
 }
 
+::selection {
+  background: var(--color-honey);
+  color: var(--color-paper);
+}
+
+/* film grain over the whole site */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* amber glow plus faint guitar-string lines */
+.hero-bg {
+  background:
+    radial-gradient(
+      55rem 28rem at 88% -8%,
+      rgb(255 181 71 / 0.2),
+      transparent 62%
+    ),
+    radial-gradient(
+      38rem 24rem at -5% 105%,
+      rgb(200 96 30 / 0.16),
+      transparent 62%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 47px,
+      rgb(243 233 214 / 0.05) 47px 48px
+    );
+}
+
+.glow {
+  box-shadow: 0 0 90px -25px rgb(255 181 71 / 0.35);
+}
+
+.player-glow {
+  background:
+    radial-gradient(circle at 50% 40%, rgb(255 181 71 / 0.28), transparent 62%),
+    #000;
+  color: var(--color-ink);
+}
+
+/* page-load reveal: add style={{ animationDelay: "120ms" }} to stagger */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* amber underline that sweeps in when a course row is hovered or focused */
+.sweep {
+  background: linear-gradient(var(--color-honey), var(--color-honey)) left
+    bottom / 0% 3px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.3s ease;
+  box-decoration-break: clone;
+}
+
+.group:hover .sweep,
+.group:focus-visible .sweep {
+  background-size: 100% 3px;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-honey);
   outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
