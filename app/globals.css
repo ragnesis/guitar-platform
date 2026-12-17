@@ -10,6 +10,8 @@
   --color-wood: #e0963a;
   --color-honey: #ffb547;
   --color-honey-ink: #f2b35e;
+  --color-emerald: #5fd4a0;
+  --color-ember: #f2724b;
 
   /* error and success text, lightened for dark backgrounds (existing pages use these names) */
   --color-red-800: #ff8f80;
@@ -76,6 +78,21 @@ body::before {
     );
 }
 
+/* same glow without the lines (the interactive hero draws its own strings) */
+.hero-glow {
+  background:
+    radial-gradient(
+      55rem 28rem at 88% -8%,
+      rgb(255 181 71 / 0.2),
+      transparent 62%
+    ),
+    radial-gradient(
+      38rem 24rem at -5% 105%,
+      rgb(200 96 30 / 0.16),
+      transparent 62%
+    );
+}
+
 .glow {
   box-shadow: 0 0 90px -25px rgb(255 181 71 / 0.35);
 }
@@ -100,7 +117,78 @@ body::before {
 }
 
 .rise {
-  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* headline lines rise out from behind a mask (wrap each line in overflow-hidden) */
+@keyframes line-in {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.line-in {
+  display: block;
+  animation: line-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* tactile press for buttons */
+.press {
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.2s;
+}
+
+.press:active {
+  transform: scale(0.98);
+}
+
+/* 3D tilt card with a cursor-following glow */
+.tilt {
+  position: relative;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.spot {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    22rem circle at var(--mx, 50%) var(--my, 50%),
+    rgb(255 181 71 / 0.16),
+    transparent 60%
+  );
+}
+
+.tilt:hover .spot {
+  opacity: 1;
+}
+
+/* slow topic ticker, pauses on hover */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 60s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
 }
 
 /* amber underline that sweeps in when a course row is hovered or focused */
@@ -129,5 +217,12 @@ body::before {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* smooth scrolling for "Browse courses" and the header link (off when reduced motion is requested) */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }

@@ -1,17 +1,18 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import HeaderAuth from "@/components/HeaderAuth";
+import NavCoursesLink from "@/components/NavCoursesLink";
 import { site } from "@/lib/site";
 
 export default function SiteHeader() {
   return (
-    <header className="relative border-b border-current/15">
+    <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/75 backdrop-blur-md">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
         Skip to content
       </a>
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
         <Link
           href="/"
           className="font-display text-3xl font-black uppercase tracking-wide">
@@ -21,8 +22,18 @@ export default function SiteHeader() {
         <nav
           aria-label="Main"
           className="flex items-center gap-5 text-sm sm:gap-6">
-          <Link href="/courses" className="underline-offset-4 hover:underline">
-            Courses
+          <Suspense
+            fallback={
+              <Link
+                href="/courses"
+                className="underline-offset-4 hover:underline">
+                Courses
+              </Link>
+            }>
+            <NavCoursesLink />
+          </Suspense>
+          <Link href="/chords" className="underline-offset-4 hover:underline">
+            Chords
           </Link>
           {/* reads the session on the server; the empty box holds the space while it loads */}
           <Suspense

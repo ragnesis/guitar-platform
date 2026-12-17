@@ -1,14 +1,94 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import SiteHeader from "@/components/SiteHeader";
 import ProfileNameForm from "@/components/ProfileNameForm";
 import ChangePasswordForm from "@/components/ChangePasswordForm";
-import { logoutEverywhere } from "@/app/auth/actions";
+import { logout, logoutEverywhere } from "@/app/auth/actions";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Profile" };
+
+const rowBase =
+  "flex w-full items-center justify-between gap-4 px-5 py-4 text-left";
+const rowHover = " hover:bg-paper";
+
+function Chevron() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 20 20"
+      className="h-4 w-4 shrink-0 text-ink-soft transition-transform duration-200 group-open:rotate-90"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2">
+      <path d="m7 4 6 6-6 6" />
+    </svg>
+  );
+}
+
+function Group({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-label={title}>
+      <h2 className="px-1 pb-2 text-sm text-ink-soft">{title}</h2>
+      <div className="divide-y divide-ink/10 overflow-hidden rounded-lg border border-ink/15 bg-paper-deep">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function LinkRow({
+  href,
+  label,
+  hint,
+}: {
+  href: string;
+  label: string;
+  hint?: string;
+}) {
+  return (
+    <Link href={href} className={rowBase + rowHover}>
+      <span>
+        {label}
+        {hint && <span className="block text-sm text-ink-soft">{hint}</span>}
+      </span>
+      <Chevron />
+    </Link>
+  );
+}
+
+function Expand({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <details className="group">
+      <summary
+        className={`${rowBase}${rowHover} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+        <span>
+          {title}
+          <span className="block text-sm text-ink-soft">{hint}</span>
+        </span>
+        <Chevron />
+      </summary>
+      <div className="border-t border-ink/10 px-5 py-6">{children}</div>
+    </details>
+  );
+}
 
 export default function ProfilePage() {
   return (
@@ -36,74 +116,90 @@ async function ProfileContent() {
     .eq("id", user.id)
     .single();
 
+  const isAdmin = profile?.role === "admin";
+  const name = profile?.full_name || user.email || "Account";
+  const initial = name.trim().charAt(0).toUpperCase();
+
   return (
-    <div className="mx-auto grid max-w-6xl gap-12 px-6 py-14 lg:grid-cols-[14rem_1fr]">
-      <div>
-        <h1 className="font-display text-4xl">Profile</h1>
-        <nav
-          aria-label="Profile sections"
-          className="mt-6 flex gap-4 text-sm lg:flex-col lg:gap-2">
-          <a href="#details" className="underline-offset-4 hover:underline">
-            Details
-          </a>
-          <a href="#password" className="underline-offset-4 hover:underline">
-            Password
-          </a>
-          <a href="#security" className="underline-offset-4 hover:underline">
-            Security
-          </a>
-        </nav>
+    <div className="mx-auto max-w-2xl space-y-10 px-6 py-12">
+      <div className="flex items-center gap-5">
+        <span
+          aria-hidden
+          className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-honey font-display text-5xl font-black text-paper">
+          {initial}
+        </span>
+        <div className="min-w-0">
+          <h1 className="truncate font-display text-4xl font-black uppercase leading-none">
+            {name}
+          </h1>
+          <p className="mt-1 truncate font-mono text-sm text-ink-soft">
+            {user.email}
+          </p>
+          <p className="mt-2 inline-block rounded-full border border-ink/30 px-3 py-0.5 text-xs">
+            {isAdmin ? "Tutor" : "Learner"}
+          </p>
+        </div>
       </div>
 
-      <div className="max-w-2xl space-y-14">
-        <section id="details" aria-labelledby="details-title">
-          <h2 id="details-title" className="font-display text-2xl">
-            Details
-          </h2>
-          <dl className="mt-4 divide-y divide-ink/15 border-y border-ink/15">
-            <div className="py-3">
-              <dt className="text-sm text-ink-soft">Email</dt>
-              <dd className="mt-1 break-all">{user.email}</dd>
-            </div>
-            <div className="py-3">
-              <dt className="text-sm text-ink-soft">Account type</dt>
-              <dd className="mt-1">
-                {profile?.role === "admin" ? "Tutor" : "Learner"}
-              </dd>
-            </div>
-          </dl>
-          <div className="mt-6">
-            <ProfileNameForm currentName={profile?.full_name ?? ""} />
-          </div>
-        </section>
+      <Group title="Account">
+        <Expand title="Edit name" hint="How your name appears on the site">
+          <ProfileNameForm currentName={profile?.full_name ?? ""} />
+        </Expand>
+        <Expand
+          title="Change password"
+          hint="Asks for your current password first">
+          <ChangePasswordForm />
+        </Expand>
+      </Group>
 
-        <section id="password" aria-labelledby="password-title">
-          <h2 id="password-title" className="font-display text-2xl">
-            Password
-          </h2>
-          <p className="mt-2 max-w-md text-ink-soft">
-            For your safety, enter your current password first.
-          </p>
-          <div className="mt-6">
-            <ChangePasswordForm />
-          </div>
-        </section>
+      <Group title="Learning">
+        <LinkRow
+          href="/dashboard"
+          label="My courses"
+          hint="Pick up where you stopped"
+        />
+        <LinkRow
+          href="/chords"
+          label="Chord library"
+          hint="See and hear every chord"
+        />
+        <div className={`${rowBase} text-ink-soft`}>
+          <span>Purchase history</span>
+          <span className="rounded-full border border-ink/20 px-3 py-1 text-xs">
+            After payments launch
+          </span>
+        </div>
+      </Group>
 
-        <section id="security" aria-labelledby="security-title">
-          <h2 id="security-title" className="font-display text-2xl">
-            Security
-          </h2>
-          <p className="mt-2 max-w-md text-ink-soft">
-            Lost a phone, or used a shared computer? This logs you out
-            everywhere, including this device.
-          </p>
-          <form action={logoutEverywhere} className="mt-6">
-            <button className="rounded-full border border-ink/30 px-6 py-3 font-medium hover:border-ink">
+      {isAdmin && (
+        <Group title="Tutor">
+          <LinkRow
+            href="/admin"
+            label="Tutor admin"
+            hint="Courses, lessons and notices"
+          />
+        </Group>
+      )}
+
+      <Group title="Security">
+        <form action={logoutEverywhere}>
+          <button className={rowBase + rowHover}>
+            <span>
               Log out of all devices
-            </button>
-          </form>
-        </section>
-      </div>
+              <span className="block text-sm text-ink-soft">
+                Lost a phone or used a shared computer? This ends every session.
+              </span>
+            </span>
+            <Chevron />
+          </button>
+        </form>
+        <form action={logout}>
+          <button className={rowBase + rowHover}>
+            <span>Log out</span>
+            <Chevron />
+          </button>
+        </form>
+      </Group>
     </div>
   );
 }
