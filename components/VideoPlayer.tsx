@@ -35,7 +35,7 @@ export default function VideoPlayer({
       </div>
       <span
         aria-hidden
-        className="pointer-events-none absolute select-none text-xs font-medium text-ink/35 transition-all duration-[2000ms] ease-in-out sm:text-sm"
+        className="pointer-events-none absolute select-none text-xs font-medium text-ink/35 transition-all duration-2000 ease-in-out sm:text-sm"
         style={{ top: `${pos.top}%`, left: `${pos.left}%` }}>
         {viewerLabel}
       </span>

@@ -10,7 +10,7 @@ export default function ChordsPage() {
     <main id="main" className="min-h-screen">
       <SiteHeader />
       <section className="hero-glow border-b border-ink/15">
-        <div className="mx-auto max-w-6xl px-6 py-14 sm:py-16">
+        <div className="mx-auto max-w-6xl px-6 py-8 sm:py-16">
           <h1 className="font-display text-6xl font-black uppercase leading-[0.88] sm:text-8xl">
             Chord <span className="text-honey">library.</span>
           </h1>
@@ -21,7 +21,7 @@ export default function ChordsPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-12">
+      <section className="mx-auto max-w-6xl px-6 py-6 sm:py-12">
         <ChordExplorer />
       </section>
 

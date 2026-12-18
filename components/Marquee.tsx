@@ -8,7 +8,7 @@ export default function Marquee({ items }: { items: string[] }) {
       {items.map((t, i) => (
         <li
           key={`${t}-${i}`}
-          className="flex items-center whitespace-nowrap font-display text-4xl font-black uppercase tracking-wide sm:text-6xl">
+          className="flex items-center whitespace-nowrap font-display text-3xl font-black uppercase tracking-wide sm:text-6xl">
           <span className="px-6">{t}</span>
           <span aria-hidden className="text-honey">
             &bull;
@@ -21,10 +21,12 @@ export default function Marquee({ items }: { items: string[] }) {
   return (
     <section
       aria-label="Topics covered"
-      className="marquee overflow-hidden border-b border-ink/15 py-6">
-      <div className="marquee-track">
-        {group(false)}
-        {group(true)}
+      className="marquee border-b border-ink/15 py-6">
+      <div className="marquee-fade overflow-hidden">
+        <div className="marquee-track">
+          {group(false)}
+          {group(true)}
+        </div>
       </div>
     </section>
   );

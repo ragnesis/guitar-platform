@@ -23,6 +23,7 @@ export default function HeroStage({ children }: { children: React.ReactNode }) {
   const prevY = useRef<number | null>(null);
   const raf = useRef<number | null>(null);
   const audio = useRef<AudioContext | null>(null);
+  const master = useRef<AudioNode | null>(null);
   const soundOn = useRef(true);
   const unlockedRef = useRef(false);
   const reduceMotion = useRef(false);
@@ -37,27 +38,56 @@ export default function HeroStage({ children }: { children: React.ReactNode }) {
     setUnlocked(true);
   }
 
+  // one compressor and gain stage shared by every note, so loud strums do not distort
+  function getMaster(ctx: AudioContext) {
+    if (!master.current) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -20;
+      comp.ratio.value = 6;
+      const out = ctx.createGain();
+      out.gain.value = 1.6;
+      comp.connect(out);
+      out.connect(ctx.destination);
+      master.current = comp;
+    }
+    return master.current;
+  }
+
   function playNote(i: number, speed: number) {
     const ctx = audio.current;
     if (!ctx || !soundOn.current || ctx.state !== "running") return;
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    osc.type = "triangle";
-    osc.frequency.value = TUNING[STRINGS - 1 - i]; // top string is the high E
+    const freq = TUNING[STRINGS - 1 - i]; // top string is the high E
+
+    const body = ctx.createOscillator();
+    body.type = "triangle";
+    body.frequency.value = freq;
+    const buzz = ctx.createOscillator();
+    buzz.type = "sawtooth";
+    buzz.frequency.value = freq;
+    const buzzGain = ctx.createGain();
+    buzzGain.gain.value = 0.35;
+
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(3200, now);
-    filter.frequency.exponentialRampToValueAtTime(380, now + 0.7);
+    filter.frequency.setValueAtTime(3600, now);
+    filter.frequency.exponentialRampToValueAtTime(420, now + 0.8);
+
     const gain = ctx.createGain();
-    const peak = 0.16 * Math.min(1, 0.35 + speed / 40);
+    const peak = 0.3 * Math.min(1, 0.4 + speed / 40);
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
-    osc.connect(filter);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+
+    body.connect(filter);
+    buzz.connect(buzzGain);
+    buzzGain.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 1.6);
+    gain.connect(getMaster(ctx));
+    body.start(now);
+    buzz.start(now);
+    body.stop(now + 1.7);
+    buzz.stop(now + 1.7);
   }
 
   useEffect(() => {
@@ -92,8 +122,12 @@ export default function HeroStage({ children }: { children: React.ReactNode }) {
     function layout() {
       const box = el!.getBoundingClientRect();
       size.current = { w: box.width, h: box.height };
+      // on phones the hero is very tall, so the strings sit in a band behind the headline and text
+      const narrow = box.width < 768;
+      const top = narrow ? 84 : box.height * 0.14;
+      const gap = narrow ? 52 : box.height * 0.145;
       strings.current = Array.from({ length: STRINGS }, (_, i) => ({
-        y: box.height * (0.14 + i * 0.145),
+        y: top + i * gap,
         amp: 0,
         px: box.width / 2,
         t0: 0,
@@ -201,6 +235,7 @@ export default function HeroStage({ children }: { children: React.ReactNode }) {
       if (raf.current !== null) cancelAnimationFrame(raf.current);
       audio.current?.close();
       audio.current = null;
+      master.current = null;
     };
   }, []);
 
@@ -226,7 +261,8 @@ export default function HeroStage({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const locked = sound && !unlocked;
+  const active = sound && unlocked;
+  const label = !sound ? "Sound off" : unlocked ? "Sound on" : "Enable sound";
 
   return (
     <section ref={stage} className="hero-glow relative overflow-hidden">
@@ -247,21 +283,38 @@ export default function HeroStage({ children }: { children: React.ReactNode }) {
         ))}
       </svg>
       <div className="relative z-10">{children}</div>
-      <div className="absolute bottom-5 right-6 z-20 flex items-center gap-3 text-sm text-ink-soft">
-        <span className="hidden sm:inline">
-          {locked
-            ? "Click here or anywhere to hear the strings"
-            : "Run your cursor across the strings"}
-        </span>
-        <button
-          type="button"
-          data-sound-toggle
-          aria-pressed={sound && unlocked}
-          onClick={toggleSound}
-          className="press rounded-full border border-ink/30 px-4 py-2 hover:border-honey hover:text-honey">
-          {!sound ? "Sound off" : unlocked ? "Sound on" : "Enable sound"}
-        </button>
-      </div>
+
+      <button
+        type="button"
+        data-sound-toggle
+        aria-pressed={active}
+        onClick={toggleSound}
+        className={`press absolute right-4 top-4 z-20 flex min-h-11 items-center gap-2 rounded-full border bg-paper/70 px-4 text-sm font-medium backdrop-blur-sm hover:border-honey hover:text-honey sm:right-6 sm:top-5 ${
+          sound && !unlocked
+            ? "pulse-ring border-honey text-honey"
+            : "border-ink/30"
+        }`}>
+        <svg
+          aria-hidden
+          viewBox="0 0 20 20"
+          className="h-4 w-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round">
+          <path d="M3 8v4h3l4 3V5L6 8H3Z" />
+          {active ? (
+            <>
+              <path d="M13 7.5a3.5 3.5 0 0 1 0 5" />
+              <path d="M15.5 5a7 7 0 0 1 0 10" />
+            </>
+          ) : (
+            <path d="m13 8 4 4m0-4-4 4" />
+          )}
+        </svg>
+        {label}
+      </button>
     </section>
   );
 }

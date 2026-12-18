@@ -226,3 +226,64 @@ body::before {
     scroll-behavior: smooth;
   }
 }
+
+/* stronger glow that also shows on narrow screens (overrides the earlier .hero-glow) */
+.hero-glow {
+  background:
+    radial-gradient(
+      30rem 18rem at 50% 14%,
+      rgb(255 181 71 / 0.16),
+      transparent 66%
+    ),
+    radial-gradient(
+      55rem 28rem at 88% -8%,
+      rgb(255 181 71 / 0.2),
+      transparent 62%
+    ),
+    radial-gradient(
+      38rem 24rem at -5% 105%,
+      rgb(200 96 30 / 0.16),
+      transparent 62%
+    );
+}
+
+/* hide the scrollbar on horizontally scrolling chip rows */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* three gentle rings on the sound button until audio is allowed */
+@keyframes pulse-ring {
+  from {
+    box-shadow: 0 0 0 0 rgb(255 181 71 / 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgb(255 181 71 / 0);
+  }
+}
+
+.pulse-ring {
+  animation: pulse-ring 1.4s ease-out 3;
+}
+
+/* ticker fades out at both ends so it looks like it continues past the screen edge */
+.marquee-fade {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+}

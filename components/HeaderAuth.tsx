@@ -12,16 +12,11 @@ export default async function HeaderAuth() {
 
   if (!user) {
     return (
-      <>
-        <Link href="/login" className="underline-offset-4 hover:underline">
-          Log in
-        </Link>
-        <Link
-          href="/signup"
-          className="rounded-full bg-honey px-4 py-2 font-medium text-paper hover:brightness-95">
-          Sign up
-        </Link>
-      </>
+      <Link
+        href="/signup"
+        className="press rounded-full bg-honey px-5 py-2 font-medium text-paper hover:brightness-95">
+        Sign up
+      </Link>
     );
   }
 
@@ -37,20 +32,22 @@ export default async function HeaderAuth() {
 
   return (
     <details className="relative">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-paper-deep">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full py-1 pl-1 pr-1 hover:bg-paper-deep sm:pr-3 [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-ink font-display text-paper">
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-honey font-display text-lg font-black text-paper">
           {initial}
         </span>
-        <span className="max-w-32 truncate">{name}</span>
+        <span className="sr-only sm:not-sr-only sm:max-w-32 sm:truncate">
+          {name}
+        </span>
       </summary>
       <div className="absolute right-0 z-40 mt-2 w-56 rounded-lg border border-ink/15 bg-paper p-2 text-ink shadow-sm">
         <Link href="/dashboard" className={item}>
           My dashboard
         </Link>
         <Link href="/profile" className={item}>
-          Profile and password
+          Profile
         </Link>
         {profile?.role === "admin" && (
           <Link href="/admin" className={item}>

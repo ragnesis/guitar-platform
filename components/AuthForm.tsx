@@ -19,9 +19,11 @@ export default function AuthForm({
 
   const field =
     "mt-1 w-full rounded-sm border border-ink/30 bg-paper px-4 py-3 outline-none focus:border-ink";
+  const tab = (active: boolean) =>
+    `rounded-full px-5 py-2 font-medium ${active ? "bg-honey text-paper" : "text-ink-soft hover:text-ink"}`;
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
+    <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 lg:grid-cols-2 lg:gap-12 lg:py-24">
       <div>
         <h1 className="font-display text-4xl sm:text-5xl">
           {isSignup ? "Create your account" : "Welcome back"}
@@ -33,87 +35,95 @@ export default function AuthForm({
         </p>
       </div>
 
-      <form action={action} className="max-w-md space-y-5">
-        {next && <input type="hidden" name="next" value={next} />}
-        {isSignup && (
+      <div className="max-w-md">
+        <div className="inline-flex rounded-full border border-ink/20 p-1 text-sm">
+          <Link
+            href="/signup"
+            aria-current={isSignup ? "page" : undefined}
+            className={tab(isSignup)}>
+            Sign up
+          </Link>
+          <Link
+            href="/login"
+            aria-current={!isSignup ? "page" : undefined}
+            className={tab(!isSignup)}>
+            Log in
+          </Link>
+        </div>
+
+        <form action={action} className="mt-6 space-y-5">
+          {next && <input type="hidden" name="next" value={next} />}
+          {isSignup && (
+            <div>
+              <label htmlFor="name" className="text-sm font-medium">
+                Full name
+              </label>
+              <input
+                id="name"
+                name="name"
+                autoComplete="name"
+                className={field}
+              />
+            </div>
+          )}
           <div>
-            <label htmlFor="name" className="text-sm font-medium">
-              Full name
+            <label htmlFor="email" className="text-sm font-medium">
+              Email
             </label>
             <input
-              id="name"
-              name="name"
-              autoComplete="name"
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
               className={field}
             />
           </div>
-        )}
-        <div>
-          <label htmlFor="email" className="text-sm font-medium">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            className={field}
-          />
-        </div>
-        <div>
-          <label htmlFor="password" className="text-sm font-medium">
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={isSignup ? "new-password" : "current-password"}
-            aria-describedby={isSignup ? "password-hint" : undefined}
-            className={field}
-          />
-          {isSignup && (
-            <p id="password-hint" className="mt-1 text-sm text-ink-soft">
-              At least 8 characters.
+          <div>
+            <label htmlFor="password" className="text-sm font-medium">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete={isSignup ? "new-password" : "current-password"}
+              aria-describedby={isSignup ? "password-hint" : undefined}
+              className={field}
+            />
+            {isSignup && (
+              <p id="password-hint" className="mt-1 text-sm text-ink-soft">
+                At least 8 characters.
+              </p>
+            )}
+            {!isSignup && (
+              <p className="mt-2 text-sm">
+                <Link
+                  href="/forgot-password"
+                  className="text-honey-ink underline underline-offset-4">
+                  Forgot your password?
+                </Link>
+              </p>
+            )}
+          </div>
+
+          {state?.error && (
+            <p role="alert" className="text-sm text-red-800">
+              {state.error}
             </p>
           )}
-          {!isSignup && (
-            <p className="mt-2 text-sm">
-              <Link
-                href="/forgot-password"
-                className="text-honey-ink underline underline-offset-4">
-                Forgot your password?
-              </Link>
+          {state?.message && (
+            <p role="status" className="text-sm text-green-900">
+              {state.message}
             </p>
           )}
-        </div>
 
-        {state?.error && (
-          <p role="alert" className="text-sm text-red-800">
-            {state.error}
-          </p>
-        )}
-        {state?.message && (
-          <p role="status" className="text-sm text-green-900">
-            {state.message}
-          </p>
-        )}
-
-        <button
-          disabled={pending}
-          className="rounded-full bg-ink px-6 py-3 font-medium text-paper hover:bg-wood disabled:opacity-60">
-          {pending ? "Please wait…" : isSignup ? "Sign up" : "Log in"}
-        </button>
-
-        <p className="text-sm text-ink-soft">
-          {isSignup ? "Already have an account? " : "New here? "}
-          <Link
-            href={isSignup ? "/login" : "/signup"}
-            className="text-honey-ink underline underline-offset-4">
-            {isSignup ? "Log in" : "Create an account"}
-          </Link>
-        </p>
-      </form>
+          <button
+            disabled={pending}
+            className="press rounded-full bg-ink px-6 py-3 font-medium text-paper hover:bg-wood disabled:opacity-60">
+            {pending ? "Please wait…" : isSignup ? "Sign up" : "Log in"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

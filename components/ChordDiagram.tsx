@@ -20,13 +20,19 @@ function describe(chord: Chord) {
   return `${chord.full} chord. ${strings.join(", ")}.`;
 }
 
-export default function ChordDiagram({ chord }: { chord: Chord }) {
+export default function ChordDiagram({
+  chord,
+  className = "max-w-75",
+}: {
+  chord: Chord;
+  className?: string;
+}) {
   return (
     <svg
       viewBox="0 0 140 150"
       role="img"
       aria-label={describe(chord)}
-      className="h-auto w-full max-w-[300px] text-ink">
+      className={`h-auto w-full text-ink ${className}`}>
       {/* frets: the thick top line is the nut */}
       {[0, 1, 2, 3, 4].map((j) => (
         <line

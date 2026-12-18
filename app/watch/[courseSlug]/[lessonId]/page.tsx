@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import SiteHeader from "@/components/SiteHeader";
 import VideoPlayer from "@/components/VideoPlayer";
+import KeepAwake from "@/components/KeepAwake";
 import { getCourse } from "@/lib/db";
 
 type Params = Promise<{ courseSlug: string; lessonId: string }>;
@@ -36,6 +37,7 @@ async function WatchContent({ params }: { params: Params }) {
     <section className="mx-auto grid max-w-6xl gap-10 px-6 py-10 lg:grid-cols-[1fr_20rem]">
       <div>
         <VideoPlayer title={lesson.title} viewerLabel="your.name@example.com" />
+        <KeepAwake />
         <h1 className="mt-6 font-display text-3xl">{lesson.title}</h1>
         <p className="mt-1 text-sm text-ink-soft">
           <Link
