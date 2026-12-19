@@ -172,3 +172,138 @@ export async function deleteNotice(formData: FormData) {
   revalidatePath("/dashboard");
   revalidatePath("/admin/notices");
 }
+
+// "8:30" or "12:05" becomes seconds; anything else is rejected
+function parseDuration(text: string) {
+  const match = /^(\d{1,3}):([0-5]\d)$/.exec(text.trim());
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function readLesson(formData: FormData) {
+  const title = String(formData.get("title") ?? "").trim();
+  const seconds = parseDuration(String(formData.get("duration") ?? ""));
+  const free = formData.get("free") === "on";
+
+  let error: string | undefined;
+  if (!title) error = "Enter a lesson title.";
+  else if (title.length > 120) error = "Keep the title under 120 characters.";
+  else if (seconds === null)
+    error = "Enter the length as minutes:seconds, for example 8:30.";
+
+  return {
+    error,
+    values: { title, duration_seconds: seconds ?? 0, is_free_preview: free },
+  };
+}
+
+export async function addLesson(
+  _prev: AdminState,
+  formData: FormData,
+): Promise<AdminState> {
+  const supabase = await requireAdmin();
+  const courseId = String(formData.get("courseId") ?? "");
+  const { error, values } = readLesson(formData);
+  if (error) return { error };
+
+  // the new lesson goes at the end
+  const { data: last } = await supabase
+    .from("lessons")
+    .select("position")
+    .eq("course_id", courseId)
+    .order("position", { ascending: false })
+    .limit(1);
+  const position = (last?.[0]?.position ?? 0) + 1;
+
+  const { error: dbError } = await supabase
+    .from("lessons")
+    .insert({ ...values, course_id: courseId, position });
+  if (dbError) {
+    console.error("addLesson failed:", dbError.message);
+    return { error: "Could not add the lesson. Try again." };
+  }
+
+  revalidatePath(`/admin/courses/${courseId}`);
+  return { message: "Lesson added." };
+}
+
+export async function updateLesson(
+  _prev: AdminState,
+  formData: FormData,
+): Promise<AdminState> {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const { error, values } = readLesson(formData);
+  if (error) return { error };
+
+  const { data, error: dbError } = await supabase
+    .from("lessons")
+    .update(values)
+    .eq("id", id)
+    .select("course_id");
+  if (dbError) {
+    console.error("updateLesson failed:", dbError.message);
+    return { error: "Could not save the lesson. Try again." };
+  }
+  if (!data?.length) return { error: "That lesson no longer exists." };
+
+  revalidatePath(`/admin/courses/${data[0].course_id}`);
+  return { message: "Saved." };
+}
+
+export async function deleteLesson(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+
+  const { data: lesson } = await supabase
+    .from("lessons")
+    .select("course_id")
+    .eq("id", id)
+    .maybeSingle();
+  const { error } = await supabase.from("lessons").delete().eq("id", id);
+  if (error) console.error("deleteLesson failed:", error.message);
+
+  if (lesson) revalidatePath(`/admin/courses/${lesson.course_id}`);
+}
+
+// swaps a lesson with its neighbour, then renumbers the course's lessons 1, 2, 3...
+export async function moveLesson(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const step = formData.get("dir") === "up" ? -1 : 1;
+
+  const { data: current } = await supabase
+    .from("lessons")
+    .select("course_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (!current) return;
+
+  const { data: list } = await supabase
+    .from("lessons")
+    .select("id, position")
+    .eq("course_id", current.course_id)
+    .order("position")
+    .order("created_at");
+  if (!list) return;
+
+  const index = list.findIndex((l) => l.id === id);
+  const target = index + step;
+  if (index === -1 || target < 0 || target >= list.length) return;
+
+  const reordered = [...list];
+  [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+
+  await Promise.all(
+    reordered.map((l, i) =>
+      l.position === i + 1
+        ? null
+        : supabase
+            .from("lessons")
+            .update({ position: i + 1 })
+            .eq("id", l.id),
+    ),
+  );
+
+  revalidatePath(`/admin/courses/${current.course_id}`);
+}

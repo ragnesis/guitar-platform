@@ -7,3 +7,9 @@ export function totalMinutes(course: Course) {
   }, 0);
   return Math.round(seconds / 60);
 }
+
+export function formatDuration(seconds: number) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
