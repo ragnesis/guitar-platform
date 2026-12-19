@@ -287,3 +287,57 @@ body::before {
     transparent
   );
 }
+/* native controls follow the amber accent (checkboxes, sliders, radio buttons) */
+:root {
+  accent-color: var(--color-honey);
+}
+
+/* dropdown list: dark with light text in every browser */
+option {
+  background-color: var(--color-paper-deep);
+  color: var(--color-ink);
+}
+
+/* browsers that let a page style the open dropdown (recent Chrome and Edge) */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select::picker-icon {
+    color: var(--color-ink-soft);
+    transition: rotate 0.2s ease;
+  }
+
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  ::picker(select) {
+    background: var(--color-paper-deep);
+    border: 1px solid rgb(243 233 214 / 0.2);
+    border-radius: 0.5rem;
+    padding: 0.25rem;
+  }
+
+  option {
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.375rem;
+    color: var(--color-ink);
+  }
+
+  option:hover,
+  option:focus-visible {
+    background: rgb(255 181 71 / 0.15);
+  }
+
+  option:checked {
+    background: rgb(255 181 71 / 0.25);
+    color: var(--color-honey);
+  }
+
+  option::checkmark {
+    color: var(--color-honey);
+  }
+}
